@@ -16,7 +16,7 @@
    LAYOUT: barra con páginas y guardia, grilla de 12 columnas de tarjetas */
 :root{color-scheme:light dark;--bg:light-dark(#e9ecef,#121417);--pg:light-dark(#fff,#1d2025);--ink:light-dark(#252a2e,#e8eaed);--mu:light-dark(#6b7177,#9aa0a6);--ln:light-dark(#e3e6e9,#33373d);--hd:light-dark(#eef0f2,#2a2e34);
 --s1:#01B8AA;--s2:light-dark(#374649,#8fa3a8);--hdr:light-dark(#374649,#1f2a2d);--g:#2E7D32;--y:#F9A825;--r:#C62828;--n:#9E9E9E;--gt:light-dark(#2E7D32,#7cc883);--yt:light-dark(#9a6400,#ffd166);--rt:light-dark(#C62828,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root:root[data-theme=light]{color-scheme:light!important}:root:root[data-theme=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Roboto,system-ui,sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,10px);background:var(--hdr);color:#fff;position:sticky;top:0;z-index:5}
@@ -829,8 +829,8 @@ function parseLayout(txt){let o;txt=String(txt||'').trim();if(!txt)return {err:'
 
 /* ---------- tema claro / oscuro ---------- */
 const THS=[['','automático'],['light','claro'],['dark','oscuro']];
-function setTheme(v,persist){if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;const n=THS.find(x=>x[0]===v)||THS[0],b=$('bTheme');b.setAttribute('aria-label','Tema: '+n[1]+' (cambiar)');b.title='Tema: '+n[1];if(persist){try{v?localStorage.setItem(THK,v):localStorage.removeItem(THK)}catch(e){}}}
-$('bTheme').onclick=()=>{const c=document.documentElement.dataset.theme||'',i=THS.findIndex(x=>x[0]===c);setTheme(THS[(i+1)%THS.length][0],true)};
+function setTheme(v,persist){const de=document.documentElement;if(v){de.dataset.theme=v;de.style.setProperty('color-scheme',v,'important')}else{delete de.dataset.theme;de.style.removeProperty('color-scheme')}const n=THS.find(x=>x[0]===v)||THS[0],b=$('bTheme');b.setAttribute('aria-label','Tema: '+n[1]+' (cambiar)');b.title='Tema: '+n[1];if(persist){try{v?localStorage.setItem(THK,v):localStorage.removeItem(THK)}catch(e){}}}
+$('bTheme').onclick=()=>{const c=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(c==='dark'?'light':'dark',true)};
 try{const t=localStorage.getItem(THK);if(t==='light'||t==='dark')setTheme(t)}catch(e){}
 
 /* ---------- índice de vehículos (VEH + CK.rad + reincidencias) ---------- */
